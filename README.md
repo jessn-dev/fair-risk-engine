@@ -10,7 +10,18 @@
 
 > **Live App:** Launch the interactive Streamlit dashboard at **[jessn-dev.github.io/fair-risk-engine](https://jessn-dev.github.io/fair-risk-engine/)** (serverless Stlite / WebAssembly refreshed automatically via GitHub Actions; also ready for 1-click deployment on Streamlit Community Cloud via `app.py`) or view the instant static report at **[jessn-dev.github.io/fair-risk-engine/report.html](https://jessn-dev.github.io/fair-risk-engine/report.html)**.
 
+![FAIR Monte Carlo Risk Quantification Engine — Live Interactive Demo](docs/dashboard_demo.gif)
+
+| Loss Exceedance Curve (LEC) & Annualized Loss Distribution | Control ROI Comparator (Inherent vs. Residual Risk) |
+| :---: | :---: |
+| ![Loss Exceedance Curve & Annualized Loss Histogram](docs/fair_loss_exceedance_curve.png) | ![Control ROI Comparator — Inherent vs Residual Risk](docs/fair_control_roi.png) |
+
+<details>
+<summary><strong>📈 View High-Resolution Vector Loss Exceedance Curve (SVG)</strong></summary>
+
 ![Loss Exceedance Curve — Inherent Risk vs Residual Risk](docs/loss_exceedance_curve.svg)
+
+</details>
 
 ---
 
