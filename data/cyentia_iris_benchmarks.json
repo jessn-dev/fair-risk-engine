@@ -1,0 +1,38 @@
+{
+  "source": "Cyentia Institute IRIS (Information Risk Insights Study) Public Statistical Benchmarks",
+  "notes": "Natural-log (ln USD) lognormal parameters for heavy-tailed single-event cyber financial losses.",
+  "by_revenue_band": {
+    "Small (< $50M)": {
+      "lognormal_mu": 11.45,
+      "lognormal_sigma": 1.65,
+      "typical_median_usd": 93900,
+      "typical_p95_usd": 1418000
+    },
+    "Mid-Market ($50M - $500M)": {
+      "lognormal_mu": 12.65,
+      "lognormal_sigma": 1.55,
+      "typical_median_usd": 311800,
+      "typical_p95_usd": 3992000
+    },
+    "Enterprise ($500M - $5B)": {
+      "lognormal_mu": 13.75,
+      "lognormal_sigma": 1.48,
+      "typical_median_usd": 936600,
+      "typical_p95_usd": 10680000
+    },
+    "Large Enterprise (> $5B)": {
+      "lognormal_mu": 14.85,
+      "lognormal_sigma": 1.45,
+      "typical_median_usd": 2813700,
+      "typical_p95_usd": 30540000
+    }
+  },
+  "cost_per_record_usd_by_industry": {
+    "Healthcare": 165.0,
+    "Financial Services": 148.0,
+    "Technology": 125.0,
+    "Retail": 95.0,
+    "Manufacturing": 105.0,
+    "General": 115.0
+  }
+}

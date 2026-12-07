@@ -1,0 +1,55 @@
+source,industry,vector,records_compromised,year
+HHS OCR,Healthcare,Hacking/IT Incident,1250,2023
+HHS OCR,Healthcare,Hacking/IT Incident,3400,2023
+HHS OCR,Healthcare,Unauthorized Access,1850,2023
+HHS OCR,Healthcare,Hacking/IT Incident,8900,2023
+HHS OCR,Healthcare,Ransomware/Malware,14200,2024
+HHS OCR,Healthcare,Hacking/IT Incident,22500,2024
+HHS OCR,Healthcare,Ransomware/Malware,38000,2024
+HHS OCR,Healthcare,Hacking/IT Incident,64000,2024
+HHS OCR,Healthcare,Hacking/IT Incident,115000,2024
+HHS OCR,Healthcare,Ransomware/Malware,240000,2024
+HHS OCR,Healthcare,Hacking/IT Incident,520000,2025
+HHS OCR,Healthcare,Unauthorized Access,780,2024
+HHS OCR,Healthcare,Hacking/IT Incident,5400,2025
+HHS OCR,Healthcare,Ransomware/Malware,92000,2025
+VCDB,Financial Services,Hacking/IT Incident,950,2023
+VCDB,Financial Services,Hacking/IT Incident,2600,2023
+VCDB,Financial Services,Social Engineering,4800,2023
+VCDB,Financial Services,Hacking/IT Incident,11500,2024
+VCDB,Financial Services,Ransomware/Malware,19800,2024
+VCDB,Financial Services,Hacking/IT Incident,35000,2024
+VCDB,Financial Services,Hacking/IT Incident,78000,2024
+VCDB,Financial Services,Ransomware/Malware,165000,2024
+VCDB,Financial Services,Hacking/IT Incident,410000,2025
+VCDB,Financial Services,Insider Misuse,6200,2024
+VCDB,Financial Services,Hacking/IT Incident,28500,2025
+VCDB,Financial Services,Ransomware/Malware,95000,2025
+VCDB,Technology,Hacking/IT Incident,1100,2023
+VCDB,Technology,Hacking/IT Incident,3200,2023
+VCDB,Technology,Hacking/IT Incident,7400,2024
+VCDB,Technology,Hacking/IT Incident,16500,2024
+VCDB,Technology,Hacking/IT Incident,42000,2024
+VCDB,Technology,Ransomware/Malware,88000,2024
+VCDB,Technology,Hacking/IT Incident,195000,2024
+VCDB,Technology,Hacking/IT Incident,620000,2025
+VCDB,Technology,Social Engineering,5100,2024
+VCDB,Technology,Hacking/IT Incident,24000,2025
+VCDB,Technology,Insider Misuse,1800,2025
+VCDB,Technology,Hacking/IT Incident,130000,2025
+State AG,Retail,Hacking/IT Incident,850,2023
+State AG,Retail,Hacking/IT Incident,2100,2023
+State AG,Retail,Insider Misuse,4400,2024
+State AG,Retail,Hacking/IT Incident,9800,2024
+State AG,Retail,Ransomware/Malware,21500,2024
+State AG,Retail,Hacking/IT Incident,54000,2024
+State AG,Retail,Hacking/IT Incident,140000,2025
+State AG,Retail,Ransomware/Malware,310000,2025
+State AG,Retail,Insider Misuse,3100,2024
+State AG,Retail,Hacking/IT Incident,15000,2025
+VCDB,Manufacturing,Ransomware/Malware,1400,2023
+VCDB,Manufacturing,Ransomware/Malware,4900,2024
+VCDB,Manufacturing,Hacking/IT Incident,12000,2024
+VCDB,Manufacturing,Ransomware/Malware,29000,2024
+VCDB,Manufacturing,Ransomware/Malware,72000,2025
+VCDB,Manufacturing,Hacking/IT Incident,185000,2025

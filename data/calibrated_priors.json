@@ -1,0 +1,291 @@
+{
+  "calibrated_at": "2026-12-07T04:57:37Z",
+  "mode": "live",
+  "total_incidents_analyzed": 54,
+  "fred_cpi": {
+    "series": "CPIAUCSL",
+    "base_year": 2024,
+    "base_year_avg_cpi": 313.698,
+    "latest_date": "2026-10-01",
+    "latest_cpi": 337.476,
+    "inflation_factor": 1.0758,
+    "mode": "live"
+  },
+  "epss_scores": {
+    "CVE-2024-3400": {
+      "cve_id": "CVE-2024-3400",
+      "epss_probability": 0.99999,
+      "percentile": 1.0,
+      "date": "2026-12-06"
+    },
+    "CVE-2024-3094": {
+      "cve_id": "CVE-2024-3094",
+      "epss_probability": 0.909,
+      "percentile": 0.99805,
+      "date": "2026-12-06"
+    },
+    "CVE-2024-21626": {
+      "cve_id": "CVE-2024-21626",
+      "epss_probability": 0.19076,
+      "percentile": 0.974,
+      "date": "2026-12-06"
+    },
+    "CVE-2023-34362": {
+      "cve_id": "CVE-2023-34362",
+      "epss_probability": 0.99934,
+      "percentile": 0.9997,
+      "date": "2026-12-06"
+    },
+    "CVE-2023-22515": {
+      "cve_id": "CVE-2023-22515",
+      "epss_probability": 0.99995,
+      "percentile": 0.99987,
+      "date": "2026-12-06"
+    },
+    "CVE-2023-20198": {
+      "cve_id": "CVE-2023-20198",
+      "epss_probability": 0.99781,
+      "percentile": 0.99955,
+      "date": "2026-12-06"
+    },
+    "CVE-2021-44228": {
+      "cve_id": "CVE-2021-44228",
+      "epss_probability": 0.99999,
+      "percentile": 1.0,
+      "date": "2026-12-06"
+    }
+  },
+  "sec_8k_cyber_filings": [
+    {
+      "entity_name": "BRANDYWINE REALTY TRUST  (BDN)  (CIK 0000790816)",
+      "cik": "790816",
+      "form": "8-K/A",
+      "filed_date": "2024-05-28",
+      "adsh": "0001193125-24-147625",
+      "url": "https://www.sec.gov/Archives/edgar/data/790816/000119312524147625/0001193125-24-147625-index.htm"
+    },
+    {
+      "entity_name": "NUCOR CORP  (NUE)  (CIK 0000073309)",
+      "cik": "73309",
+      "form": "8-K/A",
+      "filed_date": "2025-06-20",
+      "adsh": "0001193125-25-143135",
+      "url": "https://www.sec.gov/Archives/edgar/data/73309/000119312525143135/0001193125-25-143135-index.htm"
+    },
+    {
+      "entity_name": "Astrana Health, Inc.  (ASTH)  (CIK 0001083446)",
+      "cik": "1083446",
+      "form": "8-K",
+      "filed_date": "2026-09-23",
+      "adsh": "0001104659-26-109813",
+      "url": "https://www.sec.gov/Archives/edgar/data/1083446/000110465926109813/0001104659-26-109813-index.htm"
+    },
+    {
+      "entity_name": "DATA I/O CORP  (DAIO)  (CIK 0000351998)",
+      "cik": "351998",
+      "form": "8-K",
+      "filed_date": "2025-09-10",
+      "adsh": "0001654954-25-010613",
+      "url": "https://www.sec.gov/Archives/edgar/data/351998/000165495425010613/0001654954-25-010613-index.htm"
+    },
+    {
+      "entity_name": "CareCloud, Inc.  (CCLD, CCLDO)  (CIK 0001582982)",
+      "cik": "1582982",
+      "form": "8-K",
+      "filed_date": "2026-03-27",
+      "adsh": "0001493152-26-013239",
+      "url": "https://www.sec.gov/Archives/edgar/data/1582982/000149315226013239/0001493152-26-013239-index.htm"
+    },
+    {
+      "entity_name": "iRhythm Holdings, Inc.  (IRTC)  (CIK 0001388658)",
+      "cik": "1388658",
+      "form": "8-K",
+      "filed_date": "2026-06-15",
+      "adsh": "0001388658-26-000055",
+      "url": "https://www.sec.gov/Archives/edgar/data/1388658/000138865826000055/0001388658-26-000055-index.htm"
+    },
+    {
+      "entity_name": "DATA I/O CORP  (DAIO)  (CIK 0000351998)",
+      "cik": "351998",
+      "form": "8-K",
+      "filed_date": "2025-08-21",
+      "adsh": "0001654954-25-009925",
+      "url": "https://www.sec.gov/Archives/edgar/data/351998/000165495425009925/0001654954-25-009925-index.htm"
+    },
+    {
+      "entity_name": "F5, INC.  (FFIV)  (CIK 0001048695)",
+      "cik": "1048695",
+      "form": "8-K",
+      "filed_date": "2025-10-15",
+      "adsh": "0001048695-25-000149",
+      "url": "https://www.sec.gov/Archives/edgar/data/1048695/000104869525000149/0001048695-25-000149-index.htm"
+    }
+  ],
+  "industry_priors": {
+    "All Industries": {
+      "group_key": "All Industries",
+      "sample_size": 54,
+      "p10_records": 1520.0,
+      "p50_records": 18150.0,
+      "p90_records": 192000.0,
+      "lognormal_mu": 9.8031,
+      "lognormal_sigma": 1.8523,
+      "estimated_cost_per_record_usd": 123.72,
+      "pert_loss_usd": {
+        "minimum": 318232.62,
+        "most_likely": 1898706.69,
+        "maximum": 10384392.59,
+        "confidence": 4.0
+      },
+      "lognormal_loss_usd": {
+        "mu": 14.4551,
+        "sigma": 1.3336
+      },
+      "source": "HHS OCR, State AG, VCDB"
+    },
+    "Healthcare": {
+      "group_key": "Healthcare",
+      "sample_size": 14,
+      "p10_records": 1430.0,
+      "p50_records": 18350.0,
+      "p90_records": 202500.0,
+      "lognormal_mu": 9.7828,
+      "lognormal_sigma": 2.0241,
+      "estimated_cost_per_record_usd": 177.51,
+      "pert_loss_usd": {
+        "minimum": 436043.88,
+        "most_likely": 2733756.93,
+        "maximum": 15338586.69,
+        "confidence": 4.0
+      },
+      "lognormal_loss_usd": {
+        "mu": 14.8015,
+        "sigma": 1.4573
+      },
+      "source": "HHS OCR"
+    },
+    "Financial Services": {
+      "group_key": "Financial Services",
+      "sample_size": 12,
+      "p10_records": 2820.0,
+      "p50_records": 24150.0,
+      "p90_records": 158000.0,
+      "lognormal_mu": 9.963,
+      "lognormal_sigma": 1.7943,
+      "estimated_cost_per_record_usd": 159.22,
+      "pert_loss_usd": {
+        "minimum": 637132.45,
+        "most_likely": 2994053.23,
+        "maximum": 11590394.31,
+        "confidence": 4.0
+      },
+      "lognormal_loss_usd": {
+        "mu": 14.8226,
+        "sigma": 1.2919
+      },
+      "source": "VCDB"
+    },
+    "Technology": {
+      "group_key": "Technology",
+      "sample_size": 12,
+      "p10_records": 1940.0,
+      "p50_records": 20250.0,
+      "p90_records": 188500.0,
+      "lognormal_mu": 9.9281,
+      "lognormal_sigma": 1.9935,
+      "estimated_cost_per_record_usd": 134.48,
+      "pert_loss_usd": {
+        "minimum": 411315.34,
+        "most_likely": 2227157.54,
+        "maximum": 11125749.89,
+        "confidence": 4.0
+      },
+      "lognormal_loss_usd": {
+        "mu": 14.6285,
+        "sigma": 1.4353
+      },
+      "source": "VCDB"
+    },
+    "Retail": {
+      "group_key": "Retail",
+      "sample_size": 10,
+      "p10_records": 1975.0,
+      "p50_records": 12400.0,
+      "p90_records": 157000.0,
+      "lognormal_mu": 9.4996,
+      "lognormal_sigma": 1.8878,
+      "estimated_cost_per_record_usd": 102.2,
+      "pert_loss_usd": {
+        "minimum": 316340.32,
+        "most_likely": 1187869.52,
+        "maximum": 7361746.7,
+        "confidence": 4.0
+      },
+      "lognormal_loss_usd": {
+        "mu": 14.0455,
+        "sigma": 1.3592
+      },
+      "source": "State AG"
+    },
+    "Manufacturing": {
+      "group_key": "Manufacturing",
+      "sample_size": 6,
+      "p10_records": 3150.0,
+      "p50_records": 20500.0,
+      "p90_records": 128500.0,
+      "lognormal_mu": 9.7869,
+      "lognormal_sigma": 1.7865,
+      "estimated_cost_per_record_usd": 112.96,
+      "pert_loss_usd": {
+        "minimum": 475054.8,
+        "most_likely": 1859697.71,
+        "maximum": 6955633.99,
+        "confidence": 4.0
+      },
+      "lognormal_loss_usd": {
+        "mu": 14.3525,
+        "sigma": 1.2862
+      },
+      "source": "VCDB"
+    }
+  },
+  "cyentia_iris_benchmarks": {
+    "source": "Cyentia Institute IRIS (Information Risk Insights Study) Public Statistical Benchmarks",
+    "notes": "Natural-log (ln USD) lognormal parameters for heavy-tailed single-event cyber financial losses.",
+    "by_revenue_band": {
+      "Small (< $50M)": {
+        "lognormal_mu": 11.45,
+        "lognormal_sigma": 1.65,
+        "typical_median_usd": 93900,
+        "typical_p95_usd": 1418000
+      },
+      "Mid-Market ($50M - $500M)": {
+        "lognormal_mu": 12.65,
+        "lognormal_sigma": 1.55,
+        "typical_median_usd": 311800,
+        "typical_p95_usd": 3992000
+      },
+      "Enterprise ($500M - $5B)": {
+        "lognormal_mu": 13.75,
+        "lognormal_sigma": 1.48,
+        "typical_median_usd": 936600,
+        "typical_p95_usd": 10680000
+      },
+      "Large Enterprise (> $5B)": {
+        "lognormal_mu": 14.85,
+        "lognormal_sigma": 1.45,
+        "typical_median_usd": 2813700,
+        "typical_p95_usd": 30540000
+      }
+    },
+    "cost_per_record_usd_by_industry": {
+      "Healthcare": 165.0,
+      "Financial Services": 148.0,
+      "Technology": 125.0,
+      "Retail": 95.0,
+      "Manufacturing": 105.0,
+      "General": 115.0
+    }
+  },
+  "feed_errors": []
+}

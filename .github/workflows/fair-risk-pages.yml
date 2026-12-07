@@ -1,0 +1,115 @@
+name: Continuous FAIR Risk Calibration & Streamlit GitHub Pages
+
+on:
+  schedule:
+    # Refresh live EPSS, FRED CPI, and SEC 8-K benchmarks every Monday at 07:00 UTC
+    - cron: "0 7 * * 1"
+  push:
+    branches: [main]
+    paths:
+      - "app.py"
+      - "index.html"
+      - "calibrate_priors.py"
+      - "run_simulation.py"
+      - "data/scenarios.json"
+      - "data/empirical_incidents.csv"
+      - "data/cyentia_iris_benchmarks.json"
+      - "src/**"
+      - ".github/workflows/fair-risk-pages.yml"
+  workflow_dispatch:
+    inputs:
+      offline:
+        description: "Run calibration offline without calling FRED/EPSS/SEC APIs"
+        required: false
+        default: "false"
+        type: boolean
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "fair-risk-pages"
+  cancel-in-progress: true
+
+jobs:
+  calibrate-and-build-pages:
+    name: Calibrate Priors, Simulate FAIR & Build GitHub Pages
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run unit test suite
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Calibrate Empirical & Live API Priors (EPSS / FRED CPI / SEC EDGAR)
+        run: |
+          if [ "${{ inputs.offline }}" = "true" ]; then
+            python3 calibrate_priors.py --offline -o data/calibrated_priors.json
+          else
+            python3 calibrate_priors.py -o data/calibrated_priors.json
+          fi
+
+      - name: Run 10,000-Iteration FAIR Simulation & Build Static Executive Report
+        run: python3 run_simulation.py --iterations 10000 --output-dir output
+
+      - name: Publish Markdown Executive Brief to Job Summary
+        run: cat output/risk_quantification_report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload FAIR reports and calibrated priors as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: fair-risk-quantification-reports
+          path: |
+            output/
+            data/calibrated_priors.json
+          retention-days: 30
+
+      - name: Stage Stlite (Streamlit-in-Browser) + Static Report site for GitHub Pages
+        run: |
+          rm -rf site
+          mkdir -p site/src site/data
+
+          # 1. Interactive Streamlit FAIR Dashboard hosted via Stlite (WebAssembly) at /
+          cp index.html site/index.html
+          cp app.py site/app.py
+          cp src/*.py site/src/
+          cp data/scenarios.json site/data/scenarios.json
+          cp data/cyentia_iris_benchmarks.json site/data/cyentia_iris_benchmarks.json
+          cp data/empirical_incidents.csv site/data/empirical_incidents.csv
+          cp data/calibrated_priors.json site/data/calibrated_priors.json
+
+          # 2. Instant-load static executive HTML report (inline SVG charts) at /report.html
+          cp output/risk_quantification_report.html site/report.html
+          cp output/risk_quantification_report.md site/risk_quantification_report.md
+          cp output/risk_quantification_report.json site/risk_quantification_report.json
+
+          # Prevent Jekyll from stripping underscore files (e.g., src/__init__.py)
+          touch site/.nojekyll
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy-pages:
+    name: Deploy FAIR Dashboard & Report to GitHub Pages
+    needs: calibrate-and-build-pages
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

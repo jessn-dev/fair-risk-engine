@@ -1,0 +1,186 @@
+[
+  {
+    "scenario_id": "SCN-001",
+    "name": "Production Database Breach (PII / PHI Exfiltration)",
+    "category": "Data Breach",
+    "industry": "Healthcare",
+    "description": "External attacker exploits a perimeter file-transfer or web-tier vulnerability to access and exfiltrate regulated patient/customer PII records from the primary relational database.",
+    "asset_at_risk": "Customer & Patient EHR PostgreSQL Cluster",
+    "threat_community": "Financially Motivated Cybercrime / Initial Access Brokers",
+    "default_cves": ["CVE-2023-34362", "CVE-2024-21626"],
+    "tef_pert": {
+      "minimum": 2.0,
+      "most_likely": 6.0,
+      "maximum": 14.0,
+      "confidence": 4.0
+    },
+    "vulnerability_pert": {
+      "minimum": 0.04,
+      "most_likely": 0.14,
+      "maximum": 0.32,
+      "confidence": 4.0
+    },
+    "primary_loss_mode": "lognormal",
+    "primary_loss_lognormal": {
+      "mu": 13.45,
+      "sigma": 1.18
+    },
+    "primary_loss_pert": {
+      "minimum": 250000.0,
+      "most_likely": 850000.0,
+      "maximum": 5500000.0,
+      "confidence": 4.0
+    },
+    "secondary_loss_event_freq": {
+      "minimum": 0.55,
+      "most_likely": 0.80,
+      "maximum": 0.95,
+      "confidence": 4.0
+    },
+    "secondary_loss_pert": {
+      "minimum": 400000.0,
+      "most_likely": 1650000.0,
+      "maximum": 8500000.0,
+      "confidence": 4.0
+    },
+    "risk_tolerance_usd": 3500000.0,
+    "base_year": 2024,
+    "data_lineage": "HHS OCR Breach Portal (500+ record healthcare breaches), Cyentia IRIS Mid-Market/Enterprise lognormal severity, and FIRST.org EPSS."
+  },
+  {
+    "scenario_id": "SCN-002",
+    "name": "Enterprise Ransomware & Core ERP Downtime",
+    "category": "Ransomware",
+    "industry": "Financial Services",
+    "description": "Ransomware affiliate compromises edge VPN/firewall appliance, escalates to Active Directory domain admin, encrypts Tier-1 ERP servers, and halts billing/operations for 3-10 business days.",
+    "asset_at_risk": "Tier-1 ERP, Billing & Active Directory Infrastructure",
+    "threat_community": "Ransomware-as-a-Service (RaaS) Affiliate",
+    "default_cves": ["CVE-2023-20198", "CVE-2024-3400"],
+    "tef_pert": {
+      "minimum": 1.0,
+      "most_likely": 3.5,
+      "maximum": 9.0,
+      "confidence": 4.0
+    },
+    "vulnerability_pert": {
+      "minimum": 0.05,
+      "most_likely": 0.16,
+      "maximum": 0.35,
+      "confidence": 4.0
+    },
+    "primary_loss_mode": "pert",
+    "primary_loss_pert": {
+      "minimum": 600000.0,
+      "most_likely": 2400000.0,
+      "maximum": 9800000.0,
+      "confidence": 4.0
+    },
+    "secondary_loss_event_freq": {
+      "minimum": 0.35,
+      "most_likely": 0.65,
+      "maximum": 0.90,
+      "confidence": 4.0
+    },
+    "secondary_loss_pert": {
+      "minimum": 250000.0,
+      "most_likely": 1100000.0,
+      "maximum": 6000000.0,
+      "confidence": 4.0
+    },
+    "risk_tolerance_usd": 4000000.0,
+    "base_year": 2024,
+    "data_lineage": "VERIS Community Database (VCDB) malware/ransomware incidents, SEC 8-K Item 1.05 operational downtime disclosures, and FIRST.org EPSS."
+  },
+  {
+    "scenario_id": "SCN-003",
+    "name": "Cloud SaaS & Public API Credential Takeover",
+    "category": "Cloud Compromise",
+    "industry": "Technology",
+    "description": "Adversary exploits an exposed collaboration/API service or stolen OAuth token to pivot into multi-tenant cloud storage buckets and exfiltrate proprietary source code and customer secrets.",
+    "asset_at_risk": "Multi-Tenant AWS Production Account & SaaS API Gateway",
+    "threat_community": "Opportunistic Cloud Threat Actor / Automated Exploitation",
+    "default_cves": ["CVE-2023-22515", "CVE-2021-44228"],
+    "tef_pert": {
+      "minimum": 4.0,
+      "most_likely": 12.0,
+      "maximum": 26.0,
+      "confidence": 4.0
+    },
+    "vulnerability_pert": {
+      "minimum": 0.02,
+      "most_likely": 0.08,
+      "maximum": 0.22,
+      "confidence": 4.0
+    },
+    "primary_loss_mode": "lognormal",
+    "primary_loss_lognormal": {
+      "mu": 12.85,
+      "sigma": 1.10
+    },
+    "primary_loss_pert": {
+      "minimum": 150000.0,
+      "most_likely": 520000.0,
+      "maximum": 3200000.0,
+      "confidence": 4.0
+    },
+    "secondary_loss_event_freq": {
+      "minimum": 0.25,
+      "most_likely": 0.50,
+      "maximum": 0.80,
+      "confidence": 4.0
+    },
+    "secondary_loss_pert": {
+      "minimum": 150000.0,
+      "most_likely": 750000.0,
+      "maximum": 4200000.0,
+      "confidence": 4.0
+    },
+    "risk_tolerance_usd": 2500000.0,
+    "base_year": 2024,
+    "data_lineage": "VCDB NAICS-51/54 technology breaches, Cyentia IRIS Mid-Market lognormal curve, and FIRST.org EPSS."
+  },
+  {
+    "scenario_id": "SCN-004",
+    "name": "Privileged Insider Data Exfiltration",
+    "category": "Insider Threat",
+    "industry": "Retail",
+    "description": "Departing privileged administrator or compromised contractor downloads bulk customer loyalty records and pricing datasets to personal cloud storage prior to offboarding.",
+    "asset_at_risk": "CRM & Customer Loyalty Data Warehouse",
+    "threat_community": "Malicious or Negligent Privileged Insider",
+    "default_cves": ["CVE-2024-3094"],
+    "tef_pert": {
+      "minimum": 0.5,
+      "most_likely": 2.0,
+      "maximum": 5.0,
+      "confidence": 4.0
+    },
+    "vulnerability_pert": {
+      "minimum": 0.08,
+      "most_likely": 0.20,
+      "maximum": 0.42,
+      "confidence": 4.0
+    },
+    "primary_loss_mode": "pert",
+    "primary_loss_pert": {
+      "minimum": 90000.0,
+      "most_likely": 320000.0,
+      "maximum": 1400000.0,
+      "confidence": 4.0
+    },
+    "secondary_loss_event_freq": {
+      "minimum": 0.20,
+      "most_likely": 0.45,
+      "maximum": 0.75,
+      "confidence": 4.0
+    },
+    "secondary_loss_pert": {
+      "minimum": 120000.0,
+      "most_likely": 480000.0,
+      "maximum": 2100000.0,
+      "confidence": 4.0
+    },
+    "risk_tolerance_usd": 1200000.0,
+    "base_year": 2024,
+    "data_lineage": "VCDB Privilege Misuse records and State Attorney General (CA/TX) breach notification benchmarks."
+  }
+]

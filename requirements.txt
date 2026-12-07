@@ -1,0 +1,6 @@
+# Web dashboard dependencies (used by app.py / Streamlit Community Cloud).
+# Note: The core FAIR engine (src/, run_simulation.py, calibrate_priors.py) uses
+# Python 3.10+ standard library only and requires zero third-party installs.
+streamlit>=1.38.0
+pandas>=2.2.0
+altair>=5.0.0
