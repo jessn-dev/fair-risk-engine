@@ -94,9 +94,9 @@ def _build_lec_chart(summary_list: list[tuple[str, Any]], tolerance_usd: float) 
         for pt in summary.exceedance_curve:
             rows.append(
                 {
-                    "Scenario": label,
-                    "Loss ($M)": pt["loss_usd"] / 1_000_000.0,
-                    "Exceedance Probability (%)": pt["exceedance_prob"] * 100.0,
+                    "scenario": label,
+                    "loss_m": round(pt["loss_usd"] / 1_000_000.0, 4),
+                    "exceed_pct": round(pt["exceedance_prob"] * 100.0, 2),
                 }
             )
     df_lec = pd.DataFrame(rows)
@@ -104,23 +104,25 @@ def _build_lec_chart(summary_list: list[tuple[str, Any]], tolerance_usd: float) 
         alt.Chart(df_lec)
         .mark_line(strokeWidth=3)
         .encode(
-            x=alt.X("Loss ($M):Q", title="Annualized Loss Exposure ($ Millions)"),
+            x=alt.X("loss_m:Q", title="Annualized Loss Exposure ($ Millions)"),
             y=alt.Y(
-                "Exceedance Probability (%):Q",
+                "exceed_pct:Q",
                 title="Probability of Exceeding Loss (%)",
                 scale=alt.Scale(domain=[0, 100]),
             ),
-            color=alt.Color("Scenario:N", legend=alt.Legend(orient="top")),
+            color=alt.Color("scenario:N", legend=alt.Legend(orient="top", title=None)),
             tooltip=[
-                alt.Tooltip("Scenario:N"),
-                alt.Tooltip("Loss ($M):Q", format="$.2f"),
-                alt.Tooltip("Exceedance Probability (%):Q", format=".1f"),
+                alt.Tooltip("scenario:N", title="Scenario"),
+                alt.Tooltip("loss_m:Q", title="Loss ($M)", format="$.2f"),
+                alt.Tooltip("exceed_pct:Q", title="Exceedance Prob (%)", format=".1f"),
             ],
         )
         .properties(height=340)
     )
 
-    tol_df = pd.DataFrame([{"tol_m": tolerance_usd / 1_000_000.0, "label": f"Risk Tolerance ({fmt_usd(tolerance_usd)})"}])
+    tol_df = pd.DataFrame(
+        [{"tol_m": round(tolerance_usd / 1_000_000.0, 4), "label": f"Risk Tolerance ({fmt_usd(tolerance_usd)})"}]
+    )
     tol_rule = (
         alt.Chart(tol_df)
         .mark_rule(color="#f97316", strokeDash=[6, 4], strokeWidth=2)
@@ -132,23 +134,32 @@ def _build_lec_chart(summary_list: list[tuple[str, Any]], tolerance_usd: float) 
 def _build_histogram_chart(summary: Any) -> alt.Chart:
     rows = [
         {
-            "Bin Mid ($M)": ((b["bin_start"] + b["bin_end"]) / 2.0) / 1_000_000.0,
-            "Range": f"{fmt_usd(b['bin_start'])} – {fmt_usd(b['bin_end'])}",
-            "Probability (%)": b["pct"],
-            "Simulated Years": b["count"],
+            "bin_start_m": round(b["bin_start"] / 1_000_000.0, 4),
+            "bin_end_m": round(b["bin_end"] / 1_000_000.0, 4),
+            "range_label": f"{fmt_usd(b['bin_start'])} – {fmt_usd(b['bin_end'])}",
+            "pct": float(b["pct"]),
+            "count": int(b["count"]),
         }
         for b in summary.histogram_bins
     ]
     df_hist = pd.DataFrame(rows)
     return (
         alt.Chart(df_hist)
-        .mark_bar(color="#818cf8", cornerRadiusTopLeft=3, cornerRadiusTopRight=3)
+        .mark_bar(color="#818cf8", stroke="#0f172a", strokeWidth=1, cornerRadiusTopLeft=3, cornerRadiusTopRight=3)
         .encode(
-            x=alt.X("Bin Mid ($M):Q", title="Simulated Annual Loss ($ Millions, capped at P98)"),
-            y=alt.Y("Probability (%):Q", title="Frequency (% of Simulated Years)"),
-            tooltip=["Range:N", alt.Tooltip("Probability (%):Q", format=".2f"), "Simulated Years:Q"],
+            x=alt.X(
+                "bin_start_m:Q",
+                title="Simulated Annual Loss ($ Millions, capped at P98)",
+            ),
+            x2=alt.X2("bin_end_m:Q"),
+            y=alt.Y("pct:Q", title="Frequency (% of Simulated Years)"),
+            tooltip=[
+                alt.Tooltip("range_label:N", title="Loss Bucket"),
+                alt.Tooltip("pct:Q", title="Frequency (%)", format=".2f"),
+                alt.Tooltip("count:Q", title="Simulated Years", format=","),
+            ],
         )
-        .properties(height=320)
+        .properties(height=340)
         .interactive()
     )
 
@@ -163,8 +174,8 @@ def _build_roi_comparison_bar_chart(baseline: Any, mitigated: Any) -> alt.Chart:
     ]
     rows = []
     for label, inh, res in metrics:
-        rows.append({"Metric": label, "Risk State": "Inherent Risk (Before Controls)", "Loss ($M)": inh / 1_000_000.0, "Formatted": fmt_usd(inh)})
-        rows.append({"Metric": label, "Risk State": "Residual Risk (After Control)", "Loss ($M)": res / 1_000_000.0, "Formatted": fmt_usd(res)})
+        rows.append({"metric": label, "risk_state": "Inherent Risk (Before Controls)", "loss_m": round(inh / 1_000_000.0, 4), "formatted": fmt_usd(inh)})
+        rows.append({"metric": label, "risk_state": "Residual Risk (After Control)", "loss_m": round(res / 1_000_000.0, 4), "formatted": fmt_usd(res)})
 
     df_bar = pd.DataFrame(rows)
     order = [m[0] for m in metrics]
@@ -172,18 +183,22 @@ def _build_roi_comparison_bar_chart(baseline: Any, mitigated: Any) -> alt.Chart:
         alt.Chart(df_bar)
         .mark_bar(cornerRadiusTopLeft=4, cornerRadiusTopRight=4)
         .encode(
-            x=alt.X("Metric:N", sort=order, title=None, axis=alt.Axis(labelAngle=0)),
-            xOffset=alt.XOffset("Risk State:N"),
-            y=alt.Y("Loss ($M):Q", title="Annualized Financial Loss ($ Millions)"),
+            x=alt.X("metric:N", sort=order, title=None, axis=alt.Axis(labelAngle=0)),
+            xOffset=alt.XOffset("risk_state:N"),
+            y=alt.Y("loss_m:Q", title="Annualized Financial Loss ($ Millions)"),
             color=alt.Color(
-                "Risk State:N",
+                "risk_state:N",
                 scale=alt.Scale(
                     domain=["Inherent Risk (Before Controls)", "Residual Risk (After Control)"],
                     range=["#f87171", "#34d399"],
                 ),
                 legend=alt.Legend(orient="top", title=None),
             ),
-            tooltip=["Metric:N", "Risk State:N", "Formatted:N"],
+            tooltip=[
+                alt.Tooltip("metric:N", title="Metric"),
+                alt.Tooltip("risk_state:N", title="State"),
+                alt.Tooltip("formatted:N", title="Annualized Loss"),
+            ],
         )
         .properties(height=340)
     )
