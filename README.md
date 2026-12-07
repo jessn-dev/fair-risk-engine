@@ -1,115 +1,98 @@
 # Monte Carlo Risk Quantification Engine (FAIR Model)
 
-**Empirical Cyber Risk Quantification (CRQ) & Executive Decision Engine** — simulating annualized financial loss exposure for technical security scenarios (database breach, ransomware downtime, cloud API takeover, insider exfiltration) using the **Factor Analysis of Information Risk (FAIR)** taxonomy, empirical incident datasets, and live public threat/economic APIs.
+**Board-Level Cyber Risk Quantification (CRQ) & Control ROI Engine** — translating technical security scenarios (database breach, ransomware downtime, cloud API takeover, insider exfiltration) into financial loss distributions using the **Factor Analysis of Information Risk (FAIR)** model, empirical breach datasets, and live public threat/economic APIs.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](run_simulation.py)
 [![Continuous FAIR Calibration](https://github.com/jessn-dev/fair-risk-engine/actions/workflows/fair-risk-pages.yml/badge.svg)](https://github.com/jessn-dev/fair-risk-engine/actions/workflows/fair-risk-pages.yml)
-[![Streamlit on GitHub Pages](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages%20(Stlite)-FF4B4B?logo=streamlit&logoColor=white)](https://jessn-dev.github.io/fair-risk-engine/)
+[![Live Streamlit Dashboard](https://img.shields.io/badge/Live%20Demo-Streamlit%20on%20GitHub%20Pages-FF4B4B?logo=streamlit&logoColor=white)](https://jessn-dev.github.io/fair-risk-engine/)
 [![Static Executive Report](https://img.shields.io/badge/Executive%20Report-SVG%20HTML%20Dashboard-0EA5E9)](https://jessn-dev.github.io/fair-risk-engine/report.html)
 
-> **Live Demo:** Launch the interactive FAIR Monte Carlo Streamlit dashboard directly in your browser at **[jessn-dev.github.io/fair-risk-engine](https://jessn-dev.github.io/fair-risk-engine/)** (serverless Stlite / WebAssembly refreshed automatically via GitHub Actions), or view the instant static executive report with inline SVG Loss Exceedance Curves at **[jessn-dev.github.io/fair-risk-engine/report.html](https://jessn-dev.github.io/fair-risk-engine/report.html)**.
+> **Live App:** Launch the interactive Streamlit dashboard at **[jessn-dev.github.io/fair-risk-engine](https://jessn-dev.github.io/fair-risk-engine/)** (serverless Stlite / WebAssembly refreshed automatically via GitHub Actions; also ready for 1-click deployment on Streamlit Community Cloud via `app.py`) or view the instant static report at **[jessn-dev.github.io/fair-risk-engine/report.html](https://jessn-dev.github.io/fair-risk-engine/report.html)**.
+
+![Loss Exceedance Curve — Inherent Risk vs Residual Risk](docs/loss_exceedance_curve.svg)
 
 ---
 
-## 1. Business Problem & GRC Alignment
+## 1. Business Problem & Framework Alignment
 
 ### The Problem
-Most risk registers rely on qualitative Red / Yellow / Green heatmaps ("High Impact × Medium Likelihood") that cannot answer the two questions Boards and CFOs actually ask:
-1. *"What is our probable financial loss exposure in dollars over the next 12 months—and what is our 1-in-20 year worst-case tail risk?"*
-2. *"If we spend $250K on a new security control, how much expected annual risk does it actually retire (ROSI)?"*
+Traditional **"Red / Yellow / Green" risk heatmaps** are subjective, ordinal, and fail to answer the CFO's core capital-allocation question: *"How much financial loss are we likely to experience this year—and if we spend $150K on MFA, how many dollars of risk do we actually eliminate?"*
 
-This engine replaces subjective color ratings with a **10,000-iteration FAIR Monte Carlo simulation** grounded in real historical breach records and live threat/economic telemetry.
+This engine replaces qualitative color boxes with **10,000-trial FAIR Monte Carlo simulations** outputting executive probability curves (**Loss Exceedance Curves**), **10th Percentile (Best Case)**, **Expected Annual Loss (ALE)**, **95th Percentile Value at Risk (Tail Risk)**, and **Inherent vs. Residual Control ROI**.
 
 ### Framework Mapping
 
-| Engine Capability | NIST CSF 2.0 | Open FAIR / ISO 27005 | SEC / Board Governance |
+| Tool Capability | FAIR Ontology | NIST CSF 2.0 | ISO 27005 / 31000 |
 | :--- | :--- | :--- | :--- |
-| **Empirical prior calibration (`calibrate_priors.py`)** | `ID.RA-01`, `ID.RA-04` | Loss Magnitude & Frequency Calibration | Auditable, reproducible quantitative methodology |
-| **Live EPSS vulnerability susceptibility modeling** | `ID.RA-01`, `ID.RA-05` | Vulnerability / Susceptibility (`TEF × Vuln = LEF`) | Real-time threat-informed exposure tracking |
-| **Loss Exceedance Curves (LEC), VaR & CVaR** | `GV.RM-01`, `GV.RM-02` | Annualized Loss Exposure (ALE) & Tail Risk | Risk appetite thresholds & cyber insurance sizing |
-| **Control Investment ROSI ("What-If") simulator** | `GV.RM-03`, `ID.RA-06` | Risk Treatment Cost-Benefit Analysis | Capital allocation & SEC Form 8-K Item 1.05 materiality |
+| **PERT & Lognormal distribution sampling (10,000+ iterations)** | Loss Event Frequency (LEF) & Loss Magnitude (LM) | `ID.RA-05` (Threats, Vulnerabilities, Likelihoods & Impacts) | Quantitative Risk Analysis |
+| **Loss Exceedance Curve (LEC) & 95th Percentile VaR** | Annualized Loss Exposure (ALE) | `GV.RM-02` (Risk Appetite & Tolerance Statements) | Risk Evaluation against Risk Criteria |
+| **Before/After Control ROI Simulation (TEF / Vuln / Magnitude)** | Vulnerability / Resistance Strength | `GV.RM-03` (Risk Management in Enterprise Decisions) | Risk Treatment & Cost-Benefit Analysis |
 
 ---
 
-## 2. Data Calibration & Empirical Grounding
+## 2. Mathematical Methodology & Empirical Grounding
 
-Unlike toy calculators that hardcode arbitrary Min/Most Likely/Max guesses, [calibrate_priors.py](calibrate_priors.py) ingests real open-source datasets and live public APIs to derive empirical distributions:
+### Why Beta-PERT & Lognormal (Not a Normal Bell Curve)?
+Cybersecurity financial losses are **heavily right-skewed ("fat-tailed")** and bounded below by `$0`: most years have zero or modest losses, while rare catastrophic incidents (mega-breaches, multi-day ERP ransomware) produce losses an order of magnitude above the median. A symmetric normal (Gaussian) bell curve both underestimates tail risk and can generate nonsensical negative losses.
 
-| Source | Type | How It Calibrates the FAIR Engine |
+- **Beta-PERT ($\lambda = 4$)**: Converts intuitive three-point Subject-Matter Expert (SME) or empirical percentile estimates (**Minimum / P10**, **Most Likely / P50**, **Maximum / P90**) into a smooth, bounded, right-skewed distribution without over-weighting extreme outliers.
+- **Lognormal ($\mu, \sigma$)**: Models heavy-tailed Primary Loss severity calibrated via Maximum Likelihood Estimation (MLE) on historical incident datasets and **Cyentia IRIS** public benchmarks.
+
+### Monte Carlo Simulation Formula
+Across **$10{,}000$ simulated years**, each trial computes:
+
+$$\text{Annualized Loss} = \text{Loss Event Frequency (LEF)} \times (\text{Primary Loss} + \text{Secondary Loss})$$
+
+Specifically, per simulated year $i$:
+1. Sample Threat Event Frequency $\text{TEF}_i \sim \text{PERT}$ and Vulnerability $\text{Vuln}_i \sim \text{PERT}$ (optionally calibrated live from **FIRST.org EPSS**).
+2. Draw annual loss event count $\text{LEF}_i \sim \text{Poisson}(\text{TEF}_i \times \text{Vuln}_i)$.
+3. For each event $e = 1 \dots \text{LEF}_i$, sum **Primary Loss** (IR, downtime, recovery) plus conditional **Secondary Loss** (regulatory fines, breach notification, legal exposure triggered with probability $\text{SLEF}$), adjusted to current-year dollars via **FRED CPI (`CPIAUCSL`)**.
+4. Aggregate all 10,000 simulated years into **10th Percentile (Best Case)**, **Mean / Expected Annual Loss (ALE)**, **95th Percentile VaR**, **Tail CVaR 95%**, the **Loss Exceedance Curve**, and **Control ROSI**:
+
+$$\text{ROSI} = \frac{(\text{Inherent ALE} - \text{Residual ALE}) - \text{Annual Control Cost}}{\text{Annual Control Cost}} \times 100$$
+
+### Data Calibration & Empirical Lineage (`calibrate_priors.py`)
+
+| Source | Type | How It Grounds the Model |
 | :--- | :--- | :--- |
-| **VERIS Community Database (VCDB)** (`vz-risk/VCDB`) | Open-source JSON corpus (10,000+ incidents) | Extracts empirical compromised record counts, NAICS industries, and attack vectors (`--vcdb-dir` or `--fetch-vcdb-github`). |
-| **HHS OCR "Wall of Shame" Breach Portal** | Public CSV (500+ individual breaches) | Directly parses official HHS OCR CSV exports (`--hhs-csv`) and bundled empirical distributions to calibrate Healthcare record counts and Secondary Loss exposure. |
-| **State AG Breach Disclosures (CA / TX)** | Public breach notifications | Calibrates retail/regional notification and regulatory Secondary Loss parameters. |
-| **Cyentia IRIS Public Benchmarks** | Published Lognormal $(\mu, \sigma)$ parameters | Models heavy-tailed financial losses accurately across revenue bands (`data/cyentia_iris_benchmarks.json`). |
-| **FIRST.org EPSS API** (`api.first.org/data/v1/epss`) | Live public API (no key required) | Queries empirical 30-day exploitation probability for real CVEs in your stack (e.g., `CVE-2023-34362`, `CVE-2021-44228`), annualizes via $1 - (1 - p_{30})^{12}$, and discounts by Defense-in-Depth Control Resistance to dynamically calibrate FAIR Vulnerability. |
-| **FRED Economic Data** (`CPIAUCSL`) | Live public CSV (no key required) | Automatically pulls U.S. Consumer Price Index to adjust historical breach costs from base year into current-year dollars. |
-| **SEC EDGAR Full-Text Search** (`efts.sec.gov`) | Live public API (no key required) | Pulls real public company **Form 8-K (Item 1.05)** material cybersecurity disclosures as executive Primary Loss reference points. |
-
----
-
-## 3. FAIR Mathematical Model
-
-For each of $N = 10{,}000$ simulated years:
-
-$$\text{LEF}_i = \text{Poisson}\!\left(\text{TEF}_i \times \text{Vulnerability}_i\right)$$
-
-$$\text{ALE}_i = \sum_{e=1}^{\text{LEF}_i} \Big(\text{Primary Loss}_{i,e} + \mathbb{I}(\text{SLEF}_{i,e}) \times \text{Secondary Loss}_{i,e}\Big) \times \text{CPI}_{\text{FRED}}$$
-
-- **Beta-PERT Distributions** ($\lambda = 4$): Used for Threat Event Frequency (`TEF`), Vulnerability, Secondary Loss Event Frequency (`SLEF`), and bounded loss estimates.
-- **Lognormal Distributions** ($\mu, \sigma$): Used for heavy-tailed Primary Losses calibrated via Maximum Likelihood Estimation (MLE) on empirical incident records and Cyentia IRIS benchmarks.
-- **Executive Outputs**: Expected Annualized Loss (**EAL**), Median (**P50**), **90% VaR** (1-in-10 yr), **95% VaR** (1-in-20 yr), **99% VaR** (1-in-100 yr), **Conditional VaR 95%** (Expected Shortfall in worst 5% of years), **Loss Exceedance Curve (LEC)**, and **Control Investment ROSI**:
-
-$$\text{ROSI (\%)} = \frac{(\text{Baseline EAL} - \text{Mitigated EAL}) - \text{Annual Control Cost}}{\text{Annual Control Cost}} \times 100$$
-
----
-
-## 4. Architecture
+| **VERIS Community Database (VCDB)** (`vz-risk/VCDB`) | Open-source JSON corpus | Extracts empirical record counts, NAICS industries, and attack vectors (`--vcdb-dir` / `--fetch-vcdb-github`). |
+| **HHS OCR "Wall of Shame" Breach Portal** | Public CSV (500+ individual breaches) | Parses official HHS CSV exports (`--hhs-csv`) and bundled records to calibrate Healthcare record percentiles & Secondary Loss. |
+| **State AG Breach Databases & Cyentia IRIS** | Public breach & lognormal benchmarks | Calibrates retail/regional notification costs and heavy-tailed Lognormal $(\mu, \sigma)$ parameters (`data/cyentia_iris_benchmarks.json`). |
+| **FIRST.org EPSS API** (`api.first.org/data/v1/epss`) | Live public API (no key) | Pulls real 30-day exploitation probabilities for stack CVEs to dynamically calibrate FAIR Vulnerability / Susceptibility. |
+| **FRED Economic Data** (`CPIAUCSL`) | Live public CSV (no key) | Adjusts historical breach dollar estimates into current-year inflation-adjusted USD. |
+| **SEC EDGAR Full-Text Search** (`efts.sec.gov`) | Live public API (no key) | Surfaces real public company **Form 8-K (Item 1.05)** material cybersecurity disclosures as executive Primary Loss benchmarks. |
 
 ```mermaid
 flowchart LR
-    A["Empirical Datasets<br/>(VCDB JSONs, HHS OCR CSV, Cyentia IRIS)"] --> C["calibrate_priors.py<br/>(P10/P50/P90 + Lognormal MLE Fit)"]
-    B["Live Public APIs<br/>(FIRST.org EPSS, FRED CPI, SEC EDGAR 8-K)"] --> C
-    C --> D["data/calibrated_priors.json<br/>+ data/scenarios.json"]
-    D --> E["FAIR Monte Carlo Engine<br/>(src/fair_engine.py, src/distributions.py)"]
-    E --> F["Interactive Streamlit Web App<br/>(app.py / Stlite index.html)"]
-    E --> G["Jupyter Notebook<br/>(notebooks/fair_monte_carlo_analysis.ipynb)"]
-    E --> H["Board-Ready Executive Reports<br/>(HTML with Inline SVG LEC + MD + JSON)"]
+    A["Empirical Datasets<br/>(VCDB, HHS OCR CSV, Cyentia IRIS)"] --> C["calibrate_priors.py<br/>(P10/P50/P90 + Lognormal MLE)"]
+    B["Live Public APIs<br/>(FIRST.org EPSS, FRED CPI, SEC 8-K)"] --> C
+    C --> D["FAIR Monte Carlo Engine<br/>(10,000 Trials: LEF x Primary + Secondary)"]
+    D --> E["Interactive Streamlit App<br/>(LEC, KPIs & Inherent vs Residual ROI)"]
+    D --> F["Jupyter Notebook &<br/>Static SVG Executive Reports"]
 ```
 
 ---
 
-## 5. Quickstart & Local Setup
+## 3. Quickstart & Local Setup
 
-### 1. Clone & Calibrate Priors from Empirical Data & Live APIs (Zero Dependencies)
+### Run the Interactive Streamlit Dashboard Locally
 ```bash
 git clone https://github.com/jessn-dev/fair-risk-engine.git
 cd fair-risk-engine
-python3 calibrate_priors.py
-# Optional: merge a downloaded HHS OCR CSV or local vz-risk/VCDB JSON directory:
-# python3 calibrate_priors.py --hhs-csv ~/Downloads/breach_report.csv --vcdb-dir ~/VCDB/data/json/validated
-```
-
-### 2. Run the Interactive Streamlit Web App
-```bash
 pip install -r requirements.txt
 streamlit run app.py
 ```
-*(Or preview the serverless Stlite WebAssembly version with zero installs: `python3 -m http.server 8000` → open `http://localhost:8000/`)*
 
-### 3. Run the Zero-Dependency CLI & Generate Executive SVG/HTML Reports
+### Run Empirical Calibration, CLI Reports & Tests (Zero External Dependencies)
 ```bash
-python3 run_simulation.py --iterations 10000 --apply-epss
-```
-Generates `output/risk_quantification_report.html` (with embedded SVG Loss Exceedance Curves & Histograms), `.md`, and `.json`.
-
-### 4. Explore the Jupyter Notebook
-Open [notebooks/fair_monte_carlo_analysis.ipynb](notebooks/fair_monte_carlo_analysis.ipynb) for the complete mathematical walkthrough with pre-executed empirical outputs.
-
-### 5. Run Unit Tests
-```bash
+python3 calibrate_priors.py
+python3 run_simulation.py --iterations 10000
 python3 -m unittest discover -s tests -v
 ```
+
+- **Jupyter Notebook:** See [notebooks/fair_monte_carlo_analysis.ipynb](notebooks/fair_monte_carlo_analysis.ipynb) for the pre-executed quantitative walkthrough.
+- **Continuous Calibration & Pages:** [`.github/workflows/fair-risk-pages.yml`](.github/workflows/fair-risk-pages.yml) runs unit tests, refreshes live EPSS/FRED/SEC priors weekly and on push, and deploys the interactive Stlite dashboard + static SVG executive report to GitHub Pages.
 
 ---
 
@@ -117,4 +100,4 @@ python3 -m unittest discover -s tests -v
 
 Licensed under the [MIT License](LICENSE).
 
-> **Disclaimer:** This project is intended for educational, portfolio demonstration, and quantitative risk modeling exploration. While it ingests real public threat, economic, and breach datasets (VCDB, HHS OCR, Cyentia IRIS, FIRST.org EPSS, FRED, SEC EDGAR), all modeled scenarios are illustrative and output financial figures do **not** constitute actuarial, legal, insurance underwriting, or formal audit advice.
+> **Disclaimer:** Pre-loaded technical scenarios, industry cost curves, and simulated financial outputs are illustrative benchmarks built for educational and portfolio demonstration purposes. While this engine integrates real public datasets and APIs (VCDB, HHS OCR, Cyentia IRIS, FIRST.org EPSS, FRED, SEC EDGAR), its outputs do **not** constitute actuarial, financial, insurance underwriting, legal, or formal audit advice.
