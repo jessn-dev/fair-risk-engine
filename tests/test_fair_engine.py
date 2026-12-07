@@ -77,6 +77,7 @@ class TestFairEngineAndCalibration(unittest.TestCase):
         self.assertEqual(r1.expected_annual_loss, r2.expected_annual_loss)
         self.assertEqual(r1.var_95, r2.var_95)
 
+        self.assertLessEqual(r1.p10_annual_loss, r1.median_annual_loss)
         self.assertLessEqual(r1.median_annual_loss, r1.var_90)
         self.assertLessEqual(r1.var_90, r1.var_95)
         self.assertLessEqual(r1.var_95, r1.var_99)
@@ -102,13 +103,15 @@ class TestFairEngineAndCalibration(unittest.TestCase):
         scenarios = load_scenarios(SCENARIOS_PATH)
         _, _, rosi = evaluate_control_rosi(
             scenarios[1],
-            control_name="Immutable Backups + Zero Trust",
-            annual_control_cost_usd=250_000.0,
-            vulnerability_reduction_pct=40.0,
-            loss_magnitude_reduction_pct=30.0,
+            control_name="Phishing-Resistant MFA",
+            annual_control_cost_usd=150_000.0,
+            tef_reduction_pct=40.0,
+            vulnerability_reduction_pct=35.0,
+            loss_magnitude_reduction_pct=0.0,
             iterations=3_000,
             seed=42,
         )
+        self.assertEqual(rosi.tef_reduction_pct, 40.0)
         self.assertLess(rosi.mitigated_eal, rosi.baseline_eal)
         self.assertAlmostEqual(
             rosi.annual_risk_reduction_usd,
@@ -117,7 +120,7 @@ class TestFairEngineAndCalibration(unittest.TestCase):
         )
         self.assertAlmostEqual(
             rosi.net_annual_benefit_usd,
-            rosi.annual_risk_reduction_usd - 250_000.0,
+            rosi.annual_risk_reduction_usd - 150_000.0,
             delta=0.05,
         )
 

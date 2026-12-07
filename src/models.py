@@ -88,6 +88,7 @@ class SimulationSummary:
     seed: int
     inflation_factor: float
     # Core executive risk metrics (USD / year)
+    p10_annual_loss: float  # 10th percentile (Best Case)
     expected_annual_loss: float  # Mean ALE (EAL)
     median_annual_loss: float  # P50 ALE
     var_90: float  # 90th percentile Value at Risk (1-in-10 year loss)
@@ -120,6 +121,7 @@ class ControlRosiAnalysis:
 
     control_name: str
     annual_control_cost_usd: float
+    tef_reduction_pct: float
     vulnerability_reduction_pct: float
     loss_magnitude_reduction_pct: float
     baseline_eal: float

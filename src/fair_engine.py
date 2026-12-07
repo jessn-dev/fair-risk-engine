@@ -173,6 +173,7 @@ def run_fair_simulation(
         annual_losses.append(year_primary + year_secondary)
 
     sorted_losses = sorted(annual_losses)
+    p10_loss = percentile(sorted_losses, 10.0)
     eal = sum(sorted_losses) / iterations
     median_loss = percentile(sorted_losses, 50.0)
     var_90 = percentile(sorted_losses, 90.0)
@@ -193,6 +194,7 @@ def run_fair_simulation(
         iterations=iterations,
         seed=seed,
         inflation_factor=round(inflation_factor, 4),
+        p10_annual_loss=round(p10_loss, 2),
         expected_annual_loss=round(eal, 2),
         median_annual_loss=round(median_loss, 2),
         var_90=round(var_90, 2),
@@ -217,6 +219,7 @@ def evaluate_control_rosi(
     *,
     control_name: str,
     annual_control_cost_usd: float,
+    tef_reduction_pct: float = 0.0,
     vulnerability_reduction_pct: float = 40.0,
     loss_magnitude_reduction_pct: float = 20.0,
     iterations: int = 10_000,
@@ -229,8 +232,17 @@ def evaluate_control_rosi(
     )
 
     mitigated_scenario = copy.deepcopy(scenario)
+    t_scale = max(0.05, 1.0 - (tef_reduction_pct / 100.0))
     v_scale = max(0.05, 1.0 - (vulnerability_reduction_pct / 100.0))
     l_scale = max(0.10, 1.0 - (loss_magnitude_reduction_pct / 100.0))
+
+    tp = mitigated_scenario.tef_pert
+    mitigated_scenario.tef_pert = PertParams(
+        minimum=round(tp.minimum * t_scale, 4),
+        most_likely=round(tp.most_likely * t_scale, 4),
+        maximum=round(tp.maximum * t_scale, 4),
+        confidence=tp.confidence,
+    )
 
     vp = mitigated_scenario.vulnerability_pert
     mitigated_scenario.vulnerability_pert = PertParams(
@@ -281,6 +293,7 @@ def evaluate_control_rosi(
     analysis = ControlRosiAnalysis(
         control_name=control_name,
         annual_control_cost_usd=round(annual_control_cost_usd, 2),
+        tef_reduction_pct=round(tef_reduction_pct, 1),
         vulnerability_reduction_pct=round(vulnerability_reduction_pct, 1),
         loss_magnitude_reduction_pct=round(loss_magnitude_reduction_pct, 1),
         baseline_eal=baseline.expected_annual_loss,

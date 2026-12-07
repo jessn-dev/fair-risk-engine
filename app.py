@@ -151,6 +151,42 @@ def _build_histogram_chart(summary: Any) -> alt.Chart:
     )
 
 
+def _build_roi_comparison_bar_chart(baseline: Any, mitigated: Any) -> alt.Chart:
+    """Side-by-side grouped bar chart comparing Inherent Risk vs. Residual Risk."""
+    metrics = [
+        ("10th Pct (Best Case)", baseline.p10_annual_loss, mitigated.p10_annual_loss),
+        ("Expected Annual Loss (ALE)", baseline.expected_annual_loss, mitigated.expected_annual_loss),
+        ("90% VaR (1-in-10 yr)", baseline.var_90, mitigated.var_90),
+        ("95% VaR (Tail Risk)", baseline.var_95, mitigated.var_95),
+    ]
+    rows = []
+    for label, inh, res in metrics:
+        rows.append({"Metric": label, "Risk State": "Inherent Risk (Before Controls)", "Loss ($M)": inh / 1_000_000.0, "Formatted": fmt_usd(inh)})
+        rows.append({"Metric": label, "Risk State": "Residual Risk (After Control)", "Loss ($M)": res / 1_000_000.0, "Formatted": fmt_usd(res)})
+
+    df_bar = pd.DataFrame(rows)
+    order = [m[0] for m in metrics]
+    return (
+        alt.Chart(df_bar)
+        .mark_bar(cornerRadiusTopLeft=4, cornerRadiusTopRight=4)
+        .encode(
+            x=alt.X("Metric:N", sort=order, title=None, axis=alt.Axis(labelAngle=0)),
+            xOffset=alt.XOffset("Risk State:N"),
+            y=alt.Y("Loss ($M):Q", title="Annualized Financial Loss ($ Millions)"),
+            color=alt.Color(
+                "Risk State:N",
+                scale=alt.Scale(
+                    domain=["Inherent Risk (Before Controls)", "Residual Risk (After Control)"],
+                    range=["#f87171", "#34d399"],
+                ),
+                legend=alt.Legend(orient="top", title=None),
+            ),
+            tooltip=["Metric:N", "Risk State:N", "Formatted:N"],
+        )
+        .properties(height=340)
+    )
+
+
 def main() -> None:
     st.set_page_config(
         page_title="FAIR Monte Carlo Risk Quantification Engine",
@@ -304,21 +340,21 @@ def main() -> None:
     )
 
     # ------------------------------------------------------------------
-    # Executive KPI Row
+    # Executive KPI Row (10th Percentile, Mean ALE, 95th Percentile VaR, Tolerance)
     # ------------------------------------------------------------------
     k1, k2, k3, k4 = st.columns(4)
     k1.metric(
-        "Expected Annualized Loss (EAL)",
+        "10th Percentile (Best Case)",
+        fmt_usd(summary.p10_annual_loss),
+        f"Median (P50): {fmt_usd(summary.median_annual_loss)}",
+    )
+    k2.metric(
+        "Mean / Expected Annual Loss (ALE)",
         fmt_usd(summary.expected_annual_loss),
         f"Mean LEF: {summary.mean_lef:.2f} events/yr",
     )
-    k2.metric(
-        "90% Value at Risk (1-in-10 yr)",
-        fmt_usd(summary.var_90),
-        f"Median (P50): {fmt_usd(summary.median_annual_loss)}",
-    )
     k3.metric(
-        "95% Value at Risk (1-in-20 yr)",
+        "95th Percentile (VaR / Tail Risk)",
         fmt_usd(summary.var_95),
         f"Tail CVaR 95%: {fmt_usd(summary.cvar_95)}",
         delta_color="inverse",
@@ -326,7 +362,7 @@ def main() -> None:
     k4.metric(
         f"P(Loss > {fmt_usd(scenario.risk_tolerance_usd)} Tolerance)",
         f"{summary.prob_exceed_tolerance * 100:.1f}%",
-        f"P(Any Loss): {summary.prob_any_loss * 100:.1f}%",
+        f"90% VaR: {fmt_usd(summary.var_90)}",
         delta_color="inverse",
     )
 
@@ -335,8 +371,8 @@ def main() -> None:
     # ------------------------------------------------------------------
     tab_charts, tab_rosi, tab_lineage, tab_export = st.tabs(
         [
-            "📊 Probability Curves & Loss Breakdown",
-            "💰 Control Investment ROSI ('What-If')",
+            "📊 Loss Exceedance Curve & Distribution",
+            "💰 Control ROI Comparator ('What-If')",
             "🔬 Empirical Data Lineage & Live Feeds",
             "📄 Executive Report Export",
         ]
@@ -346,20 +382,22 @@ def main() -> None:
         c_left, c_right = st.columns(2)
         with c_left:
             st.subheader("Loss Exceedance Curve (LEC)")
-            st.caption("Probability that total annualized financial loss equals or exceeds $X (dashed orange line = risk tolerance).")
-            st.altair_chart(_build_lec_chart([("Baseline Exposure", summary)], scenario.risk_tolerance_usd), use_container_width=True)
+            st.caption("Probability (Y-axis) of losing at least $X (X-axis) in a given year. Dashed orange line = Risk Tolerance.")
+            st.altair_chart(_build_lec_chart([("Inherent Risk (Baseline)", summary)], scenario.risk_tolerance_usd), use_container_width=True)
         with c_right:
             st.subheader("Annualized Loss Distribution")
             st.caption("Histogram of simulated annual loss outcomes across all Monte Carlo years (capped at P98 for readability).")
             st.altair_chart(_build_histogram_chart(summary), use_container_width=True)
 
-        st.subheader("Primary vs. Secondary Loss Attribution & Tail Quantiles")
+        st.subheader("Primary vs. Secondary Loss Attribution & Executive Quantiles")
         breakdown_df = pd.DataFrame(
             [
+                {"Metric": "10th Percentile (Best Case Annual Loss)", "USD": fmt_usd(summary.p10_annual_loss), "Share": "P10"},
                 {"Metric": "Primary Loss (Expected Annual)", "USD": fmt_usd(summary.mean_primary_loss_annual), "Share": f"{(summary.mean_primary_loss_annual / max(summary.expected_annual_loss, 1)) * 100:.1f}%"},
                 {"Metric": "Secondary Loss — Fines / Notification / Legal (Expected Annual)", "USD": fmt_usd(summary.mean_secondary_loss_annual), "Share": f"{(summary.mean_secondary_loss_annual / max(summary.expected_annual_loss, 1)) * 100:.1f}%"},
+                {"Metric": "Mean / Expected Annual Loss (ALE)", "USD": fmt_usd(summary.expected_annual_loss), "Share": "Mean"},
                 {"Metric": "90% VaR (1-in-10 Year Severe Loss)", "USD": fmt_usd(summary.var_90), "Share": "P90"},
-                {"Metric": "95% VaR (1-in-20 Year Severe Loss)", "USD": fmt_usd(summary.var_95), "Share": "P95"},
+                {"Metric": "95% VaR (1-in-20 Year Tail Risk)", "USD": fmt_usd(summary.var_95), "Share": "P95"},
                 {"Metric": "99% VaR (1-in-100 Year Catastrophic Loss)", "USD": fmt_usd(summary.var_99), "Share": "P99"},
                 {"Metric": "Conditional VaR 95% (Expected Shortfall in Worst 5% Years)", "USD": fmt_usd(summary.cvar_95), "Share": "Tail Mean"},
             ]
@@ -367,17 +405,32 @@ def main() -> None:
         st.dataframe(breakdown_df, use_container_width=True, hide_index=True)
 
     with tab_rosi:
-        st.subheader("Proposed Security Control Investment — Return on Security Investment (ROSI)")
-        r1, r2, r3, r4 = st.columns(4)
-        ctrl_name = r1.text_input("Control Initiative", value="Zero-Trust Segmentation + Automated EDR/Patching")
-        ctrl_cost = r2.number_input("Annual Control Cost ($)", 10_000.0, 10_000_000.0, 250_000.0, 25_000.0)
-        vuln_red = r3.slider("Vulnerability Reduction (%)", 5.0, 85.0, 45.0, 5.0)
-        mag_red = r4.slider("Loss Magnitude Reduction (%)", 0.0, 80.0, 25.0, 5.0)
+        st.subheader("Control ROI Comparator — Inherent Risk vs. Residual Risk")
+        st.caption(
+            'Test "what-if" security investments interactively (e.g., "If we spend $150K on MFA and reduce Threat Event Frequency by 40%, how much does ALE drop?").'
+        )
+
+        preset_controls = {
+            "Phishing-Resistant MFA ($150K · -40% TEF / -35% Vuln)": ("Phishing-Resistant MFA", 150_000.0, 40.0, 35.0, 0.0),
+            "Immutable Backups + Zero-Trust Segmentation ($350K)": ("Immutable Backups + Zero-Trust", 350_000.0, 20.0, 35.0, 45.0),
+            "DB Activity Monitoring + Field Tokenization ($220K)": ("DB Monitoring + Tokenization", 220_000.0, 10.0, 40.0, 35.0),
+            "Custom Control Investment": ("Custom Security Control", 200_000.0, 30.0, 30.0, 20.0),
+        }
+        chosen_preset = st.selectbox("Quick Control Preset", list(preset_controls.keys()), index=0)
+        p_name, p_cost, p_tef, p_vuln, p_mag = preset_controls[chosen_preset]
+
+        r1, r2, r3, r4, r5 = st.columns(5)
+        ctrl_name = r1.text_input("Control Initiative", value=p_name)
+        ctrl_cost = r2.number_input("Annual Control Cost ($)", 10_000.0, 10_000_000.0, float(p_cost), 25_000.0)
+        tef_red = r3.slider("Threat Event Freq. Reduction (%)", 0.0, 85.0, float(p_tef), 5.0)
+        vuln_red = r4.slider("Vulnerability Reduction (%)", 0.0, 85.0, float(p_vuln), 5.0)
+        mag_red = r5.slider("Loss Magnitude Reduction (%)", 0.0, 80.0, float(p_mag), 5.0)
 
         base_sim, mit_sim, rosi = evaluate_control_rosi(
             scenario,
             control_name=ctrl_name,
             annual_control_cost_usd=ctrl_cost,
+            tef_reduction_pct=tef_red,
             vulnerability_reduction_pct=vuln_red,
             loss_magnitude_reduction_pct=mag_red,
             iterations=iterations,
@@ -385,19 +438,36 @@ def main() -> None:
             inflation_factor=inflation_factor,
         )
 
-        m1, m2, m3, m4 = st.columns(4)
-        m1.metric("Mitigated EAL", fmt_usd(rosi.mitigated_eal), f"-{fmt_usd(rosi.annual_risk_reduction_usd)} risk reduced")
-        m2.metric("Net Annual Benefit", fmt_usd(rosi.net_annual_benefit_usd), f"Cost: {fmt_usd(rosi.annual_control_cost_usd)}")
-        m3.metric("Return on Security Investment (ROSI)", f"{rosi.rosi_pct:+.1f}%")
-        m4.metric("95% VaR After Control", fmt_usd(rosi.mitigated_var_95), f"-{fmt_usd(rosi.baseline_var_95 - rosi.mitigated_var_95)}")
-
-        st.altair_chart(
-            _build_lec_chart(
-                [("Baseline (Current)", base_sim), (f"Mitigated ({ctrl_name[:28]})", mit_sim)],
-                scenario.risk_tolerance_usd,
-            ),
-            use_container_width=True,
+        drop_pct = (
+            (rosi.annual_risk_reduction_usd / rosi.baseline_eal) * 100.0
+            if rosi.baseline_eal > 0
+            else 0.0
         )
+        st.success(
+            f"**Executive Takeaway:** Investing **{fmt_usd(rosi.annual_control_cost_usd)}/yr** in **{ctrl_name}** "
+            f"reduces Expected Annual Loss (ALE) from **{fmt_usd(rosi.baseline_eal)}** to **{fmt_usd(rosi.mitigated_eal)}** "
+            f"(**-{fmt_usd(rosi.annual_risk_reduction_usd)}/yr**, or **-{drop_pct:.1f}%**) — delivering a **{rosi.rosi_pct:+.1f}% ROSI**."
+        )
+
+        m1, m2, m3, m4 = st.columns(4)
+        m1.metric("Inherent ALE (Before)", fmt_usd(rosi.baseline_eal))
+        m2.metric("Residual ALE (After)", fmt_usd(rosi.mitigated_eal), f"-{fmt_usd(rosi.annual_risk_reduction_usd)}")
+        m3.metric("Net Annual Benefit", fmt_usd(rosi.net_annual_benefit_usd), f"Cost: {fmt_usd(rosi.annual_control_cost_usd)}")
+        m4.metric("Return on Security Investment (ROSI)", f"{rosi.rosi_pct:+.1f}%", f"95% VaR: {fmt_usd(rosi.mitigated_var_95)}")
+
+        rc_left, rc_right = st.columns(2)
+        with rc_left:
+            st.markdown("#### Side-by-Side: Inherent Risk vs. Residual Risk")
+            st.altair_chart(_build_roi_comparison_bar_chart(base_sim, mit_sim), use_container_width=True)
+        with rc_right:
+            st.markdown("#### Loss Exceedance Curve Shift (Before vs. After)")
+            st.altair_chart(
+                _build_lec_chart(
+                    [("Inherent Risk (Before)", base_sim), (f"Residual Risk ({ctrl_name[:24]})", mit_sim)],
+                    scenario.risk_tolerance_usd,
+                ),
+                use_container_width=True,
+            )
 
     with tab_lineage:
         st.subheader("1. Empirical Industry Priors (VCDB + HHS OCR Wall of Shame + Cyentia IRIS)")
@@ -478,10 +548,11 @@ def main() -> None:
         )
         md_summary = (
             f"# FAIR Executive Risk Brief — {scenario.name}\n\n"
-            f"- **Expected Annualized Loss (EAL):** {fmt_usd(summary.expected_annual_loss)}\n"
+            f"- **10th Percentile (Best Case):** {fmt_usd(summary.p10_annual_loss)}\n"
+            f"- **Mean / Expected Annual Loss (ALE):** {fmt_usd(summary.expected_annual_loss)}\n"
             f"- **Median Annual Loss (P50):** {fmt_usd(summary.median_annual_loss)}\n"
             f"- **90% VaR (1-in-10 yr):** {fmt_usd(summary.var_90)}\n"
-            f"- **95% VaR (1-in-20 yr):** {fmt_usd(summary.var_95)}\n"
+            f"- **95% VaR (Tail Risk / 1-in-20 yr):** {fmt_usd(summary.var_95)}\n"
             f"- **Tail CVaR 95%:** {fmt_usd(summary.cvar_95)}\n"
             f"- **P(Exceeding {fmt_usd(scenario.risk_tolerance_usd)} Tolerance):** {summary.prob_exceed_tolerance * 100:.1f}%\n"
             f"- **Proposed Control ROSI ({rosi.control_name}):** {rosi.rosi_pct:+.1f}% "
