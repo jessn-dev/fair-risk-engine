@@ -145,7 +145,7 @@ def _build_histogram_chart(summary: Any) -> alt.Chart:
     df_hist = pd.DataFrame(rows)
     return (
         alt.Chart(df_hist)
-        .mark_bar(color="#818cf8", stroke="#0f172a", strokeWidth=1, cornerRadiusTopLeft=3, cornerRadiusTopRight=3)
+        .mark_rect(color="#818cf8", stroke="#0f172a", strokeWidth=1, cornerRadiusTopLeft=3, cornerRadiusTopRight=3)
         .encode(
             x=alt.X(
                 "bin_start_m:Q",
@@ -153,6 +153,7 @@ def _build_histogram_chart(summary: Any) -> alt.Chart:
             ),
             x2=alt.X2("bin_end_m:Q"),
             y=alt.Y("pct:Q", title="Frequency (% of Simulated Years)"),
+            y2=alt.datum(0),
             tooltip=[
                 alt.Tooltip("range_label:N", title="Loss Bucket"),
                 alt.Tooltip("pct:Q", title="Frequency (%)", format=".2f"),
@@ -566,10 +567,13 @@ def main() -> None:
             if rosi.baseline_eal > 0
             else 0.0
         )
+        def _md_usd(val: float) -> str:
+            return fmt_usd(val).replace("$", r"\$")
+
         st.success(
-            f"**Executive Takeaway:** Investing **{fmt_usd(rosi.annual_control_cost_usd)}/yr** in **{ctrl_name}** "
-            f"reduces Expected Annual Loss (ALE) from **{fmt_usd(rosi.baseline_eal)}** to **{fmt_usd(rosi.mitigated_eal)}** "
-            f"(**-{fmt_usd(rosi.annual_risk_reduction_usd)}/yr**, or **-{drop_pct:.1f}%**) — delivering a **{rosi.rosi_pct:+.1f}% ROSI**."
+            f"**Executive Takeaway:** Investing **{_md_usd(rosi.annual_control_cost_usd)}/yr** in **{ctrl_name}** "
+            f"reduces Expected Annual Loss (ALE) from **{_md_usd(rosi.baseline_eal)}** to **{_md_usd(rosi.mitigated_eal)}** "
+            f"(**-{_md_usd(rosi.annual_risk_reduction_usd)}/yr**, or **-{drop_pct:.1f}%**) — delivering a **{rosi.rosi_pct:+.1f}% ROSI**."
         )
 
         m1, m2, m3, m4 = st.columns(4)
