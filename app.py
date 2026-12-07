@@ -9,8 +9,10 @@ Or host serverless on GitHub Pages via Stlite (index.html).
 from __future__ import annotations
 
 import copy
+import html
 import json
 import sys
+import time
 from pathlib import Path
 from typing import Any
 
@@ -187,6 +189,67 @@ def _build_roi_comparison_bar_chart(baseline: Any, mitigated: Any) -> alt.Chart:
     )
 
 
+def _show_loading_overlay(placeholder: Any, title: str, subtitle: str) -> None:
+    """Render a full-viewport translucent loading screen while parameters are being processed."""
+    placeholder.markdown(
+        f"""
+        <style>
+        @keyframes fair-spin {{
+          0% {{ transform: rotate(0deg); }}
+          100% {{ transform: rotate(360deg); }}
+        }}
+        .fair-loading-backdrop {{
+          position: fixed;
+          inset: 0;
+          z-index: 999999;
+          background: rgba(15, 23, 42, 0.72);
+          backdrop-filter: blur(4px);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }}
+        .fair-loading-card {{
+          background: #1e293b;
+          border: 1px solid #38bdf8;
+          border-radius: 14px;
+          padding: 1.75rem 2.25rem;
+          text-align: center;
+          box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+          max-width: 440px;
+        }}
+        .fair-spinner {{
+          width: 44px;
+          height: 44px;
+          border: 4px solid rgba(56, 189, 248, 0.25);
+          border-top-color: #38bdf8;
+          border-radius: 50%;
+          animation: fair-spin 0.8s linear infinite;
+          margin: 0 auto 1rem auto;
+        }}
+        .fair-loading-title {{
+          color: #f8fafc;
+          font-size: 1.05rem;
+          font-weight: 700;
+          margin-bottom: 0.35rem;
+        }}
+        .fair-loading-sub {{
+          color: #94a3b8;
+          font-size: 0.88rem;
+        }}
+        </style>
+        <div class="fair-loading-backdrop">
+          <div class="fair-loading-card">
+            <div class="fair-spinner"></div>
+            <div class="fair-loading-title">{html.escape(title)}</div>
+            <div class="fair-loading-sub">{html.escape(subtitle)}</div>
+          </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+    time.sleep(0.05)
+
+
 def main() -> None:
     st.set_page_config(
         page_title="FAIR Monte Carlo Risk Quantification Engine",
@@ -324,13 +387,42 @@ def main() -> None:
         seed = int(st.number_input("Random Seed", 1, 99999, 42, 1))
 
     # ------------------------------------------------------------------
-    # Execute FAIR Monte Carlo Simulation
+    # Execute FAIR Monte Carlo Simulation (with visible loading screen)
     # ------------------------------------------------------------------
-    summary = run_fair_simulation(
-        scenario,
-        iterations=iterations,
-        seed=seed,
-        inflation_factor=inflation_factor,
+    loading_overlay = st.empty()
+    _show_loading_overlay(
+        loading_overlay,
+        "Processing Submitted Parameters…",
+        f"Running {iterations:,} FAIR Monte Carlo trials for {scenario.name} (CPI {inflation_factor:.3f}x).",
+    )
+    t_start = time.perf_counter()
+    try:
+        summary = run_fair_simulation(
+            scenario,
+            iterations=iterations,
+            seed=seed,
+            inflation_factor=inflation_factor,
+        )
+    finally:
+        loading_overlay.empty()
+    sim_elapsed = time.perf_counter() - t_start
+
+    param_sig = json.dumps(
+        {
+            "scenario": scenario.to_dict(),
+            "iterations": iterations,
+            "seed": seed,
+            "cpi": inflation_factor,
+        },
+        sort_keys=True,
+    )
+    if st.session_state.get("last_param_sig") and st.session_state["last_param_sig"] != param_sig:
+        st.toast(f"Simulation updated ({iterations:,} trials in {sim_elapsed:.2f}s)", icon="✅")
+    st.session_state["last_param_sig"] = param_sig
+
+    st.caption(
+        f"✅ **Parameters processed** — {iterations:,} Monte Carlo years simulated in `{sim_elapsed:.2f}s` "
+        f"(Seed `{seed}` · CPI `{inflation_factor:.4f}x` · Primary Loss `{scenario.primary_loss_mode.upper()}`)"
     )
 
     st.info(
@@ -426,17 +518,33 @@ def main() -> None:
         vuln_red = r4.slider("Vulnerability Reduction (%)", 0.0, 85.0, float(p_vuln), 5.0)
         mag_red = r5.slider("Loss Magnitude Reduction (%)", 0.0, 80.0, float(p_mag), 5.0)
 
-        base_sim, mit_sim, rosi = evaluate_control_rosi(
-            scenario,
-            control_name=ctrl_name,
-            annual_control_cost_usd=ctrl_cost,
-            tef_reduction_pct=tef_red,
-            vulnerability_reduction_pct=vuln_red,
-            loss_magnitude_reduction_pct=mag_red,
-            iterations=iterations,
-            seed=seed,
-            inflation_factor=inflation_factor,
+        roi_overlay = st.empty()
+        _show_loading_overlay(
+            roi_overlay,
+            "Simulating Control ROI ('What-If')…",
+            f"Comparing Inherent vs. Residual Risk for {ctrl_name} ({iterations:,} paired trials).",
         )
+        t_roi = time.perf_counter()
+        try:
+            base_sim, mit_sim, rosi = evaluate_control_rosi(
+                scenario,
+                control_name=ctrl_name,
+                annual_control_cost_usd=ctrl_cost,
+                tef_reduction_pct=tef_red,
+                vulnerability_reduction_pct=vuln_red,
+                loss_magnitude_reduction_pct=mag_red,
+                iterations=iterations,
+                seed=seed,
+                inflation_factor=inflation_factor,
+            )
+        finally:
+            roi_overlay.empty()
+        roi_elapsed = time.perf_counter() - t_roi
+
+        roi_sig = (ctrl_name, ctrl_cost, tef_red, vuln_red, mag_red)
+        if st.session_state.get("last_roi_sig") and st.session_state["last_roi_sig"] != roi_sig:
+            st.toast(f"Control ROI recalculated in {roi_elapsed:.2f}s (ROSI {rosi.rosi_pct:+.1f}%)", icon="💰")
+        st.session_state["last_roi_sig"] = roi_sig
 
         drop_pct = (
             (rosi.annual_risk_reduction_usd / rosi.baseline_eal) * 100.0
